@@ -172,3 +172,44 @@ class TestOfflineSetupModelMatrix:
         assert bool(eco_switches) is has_eco_switch
         # Created while offline, so not yet usable.
         assert all(not e.available for e in eco_switches)
+
+
+class TestOutputVoltageSensor:
+    """Output Voltage is hidden on models where its source byte is unreliable."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("model", "has_voltage"),
+        [
+            ("EU2200i", True),
+            ("EM5000SX", False),
+            ("EM6500SX", False),
+            ("EU7000is", False),
+            ("Unknown", True),
+        ],
+    )
+    async def test_poll_models(
+        self, mock_config_entry: MagicMock, model: str, has_voltage: bool
+    ) -> None:
+        mock_config_entry.data.update({CONF_MODEL: model})
+        _, entities = await _setup_platforms(mock_config_entry)
+        voltage = [
+            e
+            for e in entities
+            if getattr(getattr(e, "entity_description", None), "device_type", None)
+            == DeviceType.OUTPUT_VOLTAGE
+        ]
+        assert len(voltage) == (1 if has_voltage else 0)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("connected", [False, True])
+    async def test_eu7000is_hidden_whether_or_not_connected(
+        self, mock_config_entry: MagicMock, connected: bool
+    ) -> None:
+        mock_config_entry.data.update({CONF_MODEL: "EU7000is"})
+        _, entities = await _setup_platforms(mock_config_entry, connected=connected)
+        assert not any(
+            getattr(getattr(e, "entity_description", None), "device_type", None)
+            == DeviceType.OUTPUT_VOLTAGE
+            for e in entities
+        )

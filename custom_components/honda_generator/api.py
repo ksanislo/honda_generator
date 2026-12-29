@@ -199,6 +199,12 @@ class ModelSpec:
     # prompting for it. The EU3200i, despite not having a settable PIN, ships with
     # a factory Bluetooth code (printed in the manual), so it still needs one.
     requires_password: bool = True
+    # Whether to expose the Output Voltage sensor (byte 3 of the engine drive
+    # status frame). That byte is not a confirmed voltage reading on every
+    # model: on the EU7000is it reads ~145 V against ~123 V measured at the
+    # outlet, and the EM5000SX/EM6500SX controllers have no voltage reading,
+    # so the sensor is hidden on those models.
+    output_voltage_sensor: bool = True
 
 
 MODEL_SPECS: dict[str, ModelSpec] = {
@@ -239,6 +245,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         Architecture.POLL,
         engine_unit="Z23W",
         can_set_password=True,
+        output_voltage_sensor=False,
     ),
     "EM6500SX": ModelSpec(
         "EM6500SX",
@@ -252,6 +259,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         Architecture.POLL,
         engine_unit="Z23W",
         can_set_password=True,
+        output_voltage_sensor=False,
     ),
     "EU7000is": ModelSpec(
         "EU7000is",
@@ -265,6 +273,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         Architecture.POLL,
         engine_unit="Z37A",
         can_set_password=True,
+        output_voltage_sensor=False,
     ),
 }
 

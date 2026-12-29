@@ -292,12 +292,19 @@ async def async_setup_entry(
         for description in EU3200I_SENSOR_DESCRIPTIONS:
             entities.append(_create_sensor(description))
     else:
-        # Poll architecture: Use standard sensor descriptions
+        # Poll architecture: Use standard sensor descriptions, minus Output
+        # Voltage on models where the drive-status voltage byte is not reliable.
+        model_spec = get_model_spec(coordinator.model)
         for description in POLL_SENSOR_DESCRIPTIONS:
+            if (
+                description.device_type == DeviceType.OUTPUT_VOLTAGE
+                and model_spec
+                and not model_spec.output_voltage_sensor
+            ):
+                continue
             entities.append(_create_sensor(description))
 
         # Add fuel sensors only for models with fuel sensor support
-        model_spec = get_model_spec(coordinator.model)
         if model_spec and model_spec.fuel_sensor:
             for description in FUEL_SENSOR_DESCRIPTIONS:
                 entities.append(_create_sensor(description))
