@@ -191,6 +191,20 @@ class HondaGeneratorCoordinator(DataUpdateCoordinator[HondaGeneratorData]):
         return self._stop_attempts
 
     @property
+    def model(self) -> str | None:
+        """Return the generator model, even when not currently connected.
+
+        Prefers the model reported by the live connection and falls back to the
+        model saved in the config entry at setup. Platforms use this to decide
+        which model-specific entities to create; relying on the live connection
+        alone would silently drop those entities whenever the generator is off
+        or out of range when Home Assistant loads the integration.
+        """
+        if self.api is not None and self.api.model:
+            return self.api.model
+        return self.config_entry.data.get(CONF_MODEL)
+
+    @property
     def in_startup_grace_period(self) -> bool:
         """Return True if we're in the startup grace period without a connection.
 

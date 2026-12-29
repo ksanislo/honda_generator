@@ -45,10 +45,9 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = []
 
     # Add ECO mode switch only for models with ECO control support
-    if coordinator.api:
-        model_spec = get_model_spec(coordinator.api.model)
-        if model_spec and model_spec.eco_control:
-            entities.append(EcoModeSwitch(coordinator))
+    model_spec = get_model_spec(coordinator.model)
+    if model_spec and model_spec.eco_control:
+        entities.append(EcoModeSwitch(coordinator))
 
     async_add_entities(entities)
 

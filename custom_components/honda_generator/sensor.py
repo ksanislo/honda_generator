@@ -297,11 +297,10 @@ async def async_setup_entry(
             entities.append(_create_sensor(description))
 
         # Add fuel sensors only for models with fuel sensor support
-        if coordinator.api:
-            model_spec = get_model_spec(coordinator.api.model)
-            if model_spec and model_spec.fuel_sensor:
-                for description in FUEL_SENSOR_DESCRIPTIONS:
-                    entities.append(_create_sensor(description))
+        model_spec = get_model_spec(coordinator.model)
+        if model_spec and model_spec.fuel_sensor:
+            for description in FUEL_SENSOR_DESCRIPTIONS:
+                entities.append(_create_sensor(description))
 
     async_add_entities(entities)
 

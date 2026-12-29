@@ -47,10 +47,9 @@ async def async_setup_entry(
     entities: list[ButtonEntity] = [EngineStopButton(coordinator)]
 
     # Add engine start button only for models with remote start support
-    if coordinator.api:
-        model_spec = get_model_spec(coordinator.api.model)
-        if model_spec and model_spec.remote_start:
-            entities.append(EngineStartButton(coordinator))
+    model_spec = get_model_spec(coordinator.model)
+    if model_spec and model_spec.remote_start:
+        entities.append(EngineStartButton(coordinator))
 
     # Service complete buttons (model-specific)
     model_services = get_model_services(coordinator.data.model)
